@@ -6,11 +6,22 @@ Monitor cuantitativo y screener de mercado de capitales argentino conectado a la
 
 ![Dashboard Preview](docs/dashboard_preview.png)
 
+## 🔌 Arquitectura de Datos & Endpoints de BYMA Utilizados
+
+El conector (`core/byma_client.py`) consume vía `POST` (JSON) los servicios REST públicos de **BYMA Data** (`https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free`):
+
+| Endpoint | Instrumento | Uso en el Motor Cuantitativo |
+| :--- | :--- | :--- |
+| **`/public-bonds`** | Bonos Soberanos (`AL30`, `GD30`, `AL29`, `GD35`, `AE38`) | Cruce de especies en `ARS` vs. `D` (MEP) y `C` (CCL) en liquidación `T+1` para calcular dólares implícitos, canje y brechas de arbitraje. |
+| **`/leading-equity`** | Acciones del Panel Líder (`GGAL`, `YPFD`, `PAMP`, `BMA`, etc.) | Cálculo de liquidez real (**Spread Bid-Ask %**), rango intradiario y **Posición en Rango (`IBS`)** para detección de momentum. |
+| **`/cauciones`** | Cauciones Bursátiles en Pesos | Construcción de la curva de tasas (`TNA %`) y distribución de volumen colocado por plazo de vencimiento. |
+
+> **Resiliencia Híbrida (Live API + Fallback):** Si se consulta fuera del horario de rueda bursátil (cuando BYMA devuelve paneles vacíos) o frente a restricciones de red, la aplicación conmuta automáticamente —o mediante selector manual— a un **Snapshot Realista de Rueda** con el mismo esquema normalizado.
+
 ## 🎯 Funcionalidades Principales
-* **Dólar Implícito (MEP / CCL) y Arbitrajes:** Cruza en tiempo real especies en pesos (`AL30`, `GD30`, `AL29`, `GD35`, `AE38`) contra sus contrapartes en dólares local (`D`) y cable (`C`), calculando el tipo de cambio implícito por bono, el canje CCL/MEP (%) y la brecha de arbitraje entre especies.
-* **Screener Cuantitativo de Renta Variable:** Filtra el Panel Líder por variación diaria, fricción de liquidez (**Spread Bid-Ask %**) y **Posición en Rango Intradiario (`IBS`)** para detectar momentum alcista, presión vendedora o toma de ganancias.
-* **Curva de Cauciones Bursátiles:** Grafica la estructura temporal de tasas (TNA %) y el volumen colocado en pesos por plazo de vencimiento.
-* **Resiliencia Híbrida (Live API + Snapshot):** Consulta los endpoints públicos de BYMA Data y cuenta con conmutación automática o manual a un *Snapshot de Rueda* para operar incluso fuera de horario bursátil.
+* **Dólar Implícito (MEP / CCL) y Arbitrajes:** Calcula el tipo de cambio implícito por bono soberano, el desvío respecto al promedio de la curva y el spread de arbitraje entre la especie más barata y la más cara.
+* **Screener Cuantitativo de Renta Variable:** Filtra activos por variación diaria mínima, fricción de ejecución (`Spread Bid-Ask %`) y señal cuantitativa (`Momentum Alcista`, `Presión Vendedora`, `Toma de Ganancias`).
+* **Curva de Cauciones Bursátiles:** Grafica la estructura temporal de tasas de corto plazo y permite descargar los datasets normalizados en `.csv`.
 
 ## 🚀 Ejecución Local
 ```bash
