@@ -7,6 +7,7 @@ Monitor cuantitativo y screener de mercado de capitales argentino conectado a la
 ![Dashboard Preview](docs/dashboard_preview.png)
 
 ## 🔌 Arquitectura de Datos & Endpoints de BYMA Utilizados
+![Arquitectura y Flujo de Datos](docs/architecture_flow.png)
 
 El conector (`core/byma_client.py`) consume vía `POST` (JSON) los servicios REST públicos de **BYMA Data** (`https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free`):
 
